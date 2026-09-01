@@ -23,25 +23,17 @@ Komodo → **Servers** → Select your server → **Shell**
 **Standard path (`/srv/docker`):**
 
 ```bash
-mkdir -p /srv/docker/kdd/{config,dump} && \
-cd /srv/docker/kdd && \
-docker pull ghcr.io/kayaman78/kdd:latest && \
-docker run --rm -it \
-  -v /var/run/docker.sock:/var/run/docker.sock:ro \
-  -v $(pwd)/config:/config \
-  ghcr.io/kayaman78/kdd:latest /app/setup.sh
+mkdir -p /srv/docker/kdd/config /srv/docker/kdd/dump
+docker pull ghcr.io/kayaman78/kdd:latest
+docker run --rm -it -v /var/run/docker.sock:/var/run/docker.sock:ro -v /srv/docker/kdd/config:/config ghcr.io/kayaman78/kdd:latest /app/setup.sh
 ```
 
 **Custom path (e.g., `/opt/containers`):**
 
 ```bash
-mkdir -p /opt/containers/kdd/{config,dump} && \
-cd /opt/containers/kdd && \
-docker pull ghcr.io/kayaman78/kdd:latest && \
-docker run --rm -it \
-  -v /var/run/docker.sock:/var/run/docker.sock:ro \
-  -v $(pwd)/config:/config \
-  ghcr.io/kayaman78/kdd:latest /app/setup.sh
+mkdir -p /opt/containers/kdd/config /opt/containers/kdd/dump
+docker pull ghcr.io/kayaman78/kdd:latest
+docker run --rm -it -v /var/run/docker.sock:/var/run/docker.sock:ro -v /opt/containers/kdd/config:/config ghcr.io/kayaman78/kdd:latest /app/setup.sh
 ```
 
 ### 3. Interactive Database Selection
@@ -199,9 +191,9 @@ Continue on: [README.md](README.md)
 
 ## Example: Full Setup Session
 
-```bash
-user@server:~$ mkdir -p /srv/docker/kdd/{config,dump} && cd /srv/docker/kdd
-user@server:/srv/docker/kdd$ docker run --rm -it -v /var/run/docker.sock:/var/run/docker.sock:ro -v $(pwd)/config:/config ghcr.io/kayaman78/kdd:latest /app/setup.sh
+```text
+user@server:~$ mkdir -p /srv/docker/kdd/config /srv/docker/kdd/dump
+user@server:~$ docker run --rm -it -v /var/run/docker.sock:/var/run/docker.sock:ro -v /srv/docker/kdd/config:/config ghcr.io/kayaman78/kdd:latest /app/setup.sh
 
 [2025-02-11 15:30:00] KDD - Database Discovery Starting
 [2025-02-11 15:30:00] Mode: Interactive

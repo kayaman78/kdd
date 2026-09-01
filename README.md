@@ -29,13 +29,13 @@ Universal database backup for Docker environments, designed for [Komodo](https:/
 ### 1. Setup config
 
 ```bash
-mkdir -p /dockerpath/kdd/{config,dump}
+mkdir -p /srv/docker/kdd/config /srv/docker/kdd/dump
 docker pull ghcr.io/kayaman78/kdd:3
-docker run --rm -it \
-  -v /var/run/docker.sock:/var/run/docker.sock:ro \
-  -v $(pwd)/config:/config \
-  ghcr.io/kayaman78/kdd:3 /app/setup.sh
+docker run --rm -it -v /var/run/docker.sock:/var/run/docker.sock:ro -v /srv/docker/kdd/config:/config ghcr.io/kayaman78/kdd:3 /app/setup.sh
 ```
+
+Paths are spelled out rather than using `$(pwd)`: each line can be pasted on
+its own, in any order, from any directory.
 
 See [SETUP.md](docker/SETUP.md) for details.
 
