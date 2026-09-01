@@ -70,6 +70,58 @@ Use an Action Schedule or a Komodo Procedure for sequential multi-tool backups.
 | `ntfy.*` | ntfy settings (enabled, url, topic) | — |
 | `notify.attach_log` | Attach log to push notifications | `"false"` |
 
+### Args — ready to paste
+
+Paste this into the Action's **Args** field and edit the values. Everything
+except `server_name`, `runner_network`, `config_path` and `dump_path` can be
+left as it is for a first run.
+
+```json
+{
+  "server_name": "prod-server-01",
+  "runner_network": "bridge-01",
+  "backup_networks": [],
+  "config_path": "/srv/docker/kdd/config",
+  "dump_path": "/srv/docker/kdd/dump",
+  "retention_days": "14",
+  "timeout_seconds": 3600,
+  "dry_run": "false",
+  "timezone": "Europe/Rome",
+  "server_display_name": "prod-server-01",
+  "job_name": "Backup Report",
+  "image": "ghcr.io/kayaman78/kdd:3",
+  "smtp": {
+    "enabled": "false",
+    "host": "smtp.example.com",
+    "port": "587",
+    "user": "",
+    "pass": "",
+    "from": "kdd@example.com",
+    "to": "admin@example.com",
+    "tls": "auto"
+  },
+  "telegram": {
+    "enabled": "false",
+    "token": "123456:ABC-your-bot-token",
+    "chat_id": "-1001234567890"
+  },
+  "ntfy": {
+    "enabled": "false",
+    "url": "https://ntfy.sh",
+    "topic": "kdd-backups"
+  },
+  "notify": {
+    "attach_log": "false"
+  }
+}
+```
+
+> `retention_days` counts **dumps, not days**. If you schedule KDD four times
+> a day, 14 gives you three and a half days of history, not fourteen — raise it
+> along with the frequency.
+
+Also in the repo as [`komodo/arguments-template.json`](komodo/arguments-template.json).
+
 ---
 
 ## How It Works
