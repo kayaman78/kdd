@@ -129,6 +129,11 @@ Recommended: chain all five in a **Komodo Procedure** for complete coverage.
 Between them they cover the four shapes data takes on a Docker host: databases
 (KDD, DABS), named volumes (DABV), and everything else on the filesystem (DABR).
 
+What they cannot do is notice a backup that **never ran** — each tool reports
+its own success, none of them knows about absence. [ROADMAP.md](ROADMAP.md)
+sketches a console that would, with the architecture and the effort involved.
+It is an idea, not a plan: the tools work today without it.
+
 ---
 
 ## Building
