@@ -7,7 +7,7 @@
 
 Universal database backup for Docker environments, designed for [Komodo](https://github.com/mbecker20/komodo) orchestration.
 
-> Part of the **KDD ecosystem** — see also [DABS](https://github.com/kayaman78/dabs) for SQLite, [DABV](https://github.com/kayaman78/dabv) for Docker volumes, and [KCR](https://github.com/kayaman78/kcr) to run shell-based tools from Komodo.
+> Part of the **KDD ecosystem** — see also [DABS](https://github.com/kayaman78/dabs) for SQLite, [DABV](https://github.com/kayaman78/dabv) for Docker volumes, [DABR](https://github.com/kayaman78/dabr) for host paths, and [KCR](https://github.com/kayaman78/kcr) to run shell-based tools from Komodo.
 
 ---
 
@@ -122,9 +122,12 @@ If `backup.sh` changed, rebuild the image or pull the new tag.
 | **KDD** | MySQL, PostgreSQL, MongoDB |
 | [DABS](https://github.com/kayaman78/dabs) | SQLite |
 | [DABV](https://github.com/kayaman78/dabv) | Docker volumes |
-| [KCR](https://github.com/kayaman78/kcr) | Runs DABS/DABV from Komodo |
+| [DABR](https://github.com/kayaman78/dabr) | Host paths — bind mounts, config, generated data |
+| [KCR](https://github.com/kayaman78/kcr) | Runs the shell-based tools from Komodo |
 
-Recommended: chain all four in a **Komodo Procedure** for complete coverage.
+Recommended: chain all five in a **Komodo Procedure** for complete coverage.
+Between them they cover the four shapes data takes on a Docker host: databases
+(KDD, DABS), named volumes (DABV), and everything else on the filesystem (DABR).
 
 ---
 
