@@ -1,6 +1,6 @@
 # KDD — Komodo Database Dumper
 
-**Version**: 3.1.0 | **Requires**: Komodo v2 | **License**: MIT
+**Version**: 3.2.0 | **Requires**: Komodo v2 | **License**: MIT
 
 [![Docker](https://img.shields.io/badge/docker-required-blue.svg)](https://www.docker.com/)
 [![Komodo](https://img.shields.io/badge/komodo-action-blue.svg)](https://github.com/mbecker20/komodo)
@@ -142,7 +142,7 @@ Stderr from `mysqldump`, `pg_dump`, and `mongodump` is captured and logged on fa
 | Check | MySQL/MariaDB | PostgreSQL | MongoDB |
 |-------|---------------|------------|---------|
 | gzip integrity | ✅ | ✅ | ✅ |
-| Completion marker | "Dump completed" | "PostgreSQL database dump complete" | N/A (atomic) |
+| Completion marker | "Dump completed" | "PostgreSQL database dump complete" | collections dumped > 0 |
 | Size trend | ✅ | ✅ | ✅ |
 
 ### Multi-network
@@ -199,6 +199,10 @@ Pre-built: `ghcr.io/kayaman78/kdd:3` and `:latest`
 ---
 
 ## Changelog
+
+### v3.2.0
+- **MongoDB: an empty dump is a failure.** `mongodump --db=<name>` on a database that does not exist exits 0 and writes a ~100-byte archive; KDD reported it as `Backup OK: 4.0K` with `Verify: OK`. The collections dumped are now counted from mongodump's own output, and zero collections fails the backup with a hint.
+- **MongoDB: empty `dbname` dumps every database.** `setup.sh` used the container name as database name when `MONGO_INITDB_DATABASE` was missing (`komodo-mongo`, `mongo-unifi`: neither is a database). It now leaves `dbname` empty, which dumps all databases with the root user. Existing configs with a wrong `dbname` now fail loudly: set `dbname: ""` (or the real name).
 
 ### v3.1.0
 - Debian 13 (trixie): MariaDB client 10.11 → 11.8, Docker/PG repos updated.

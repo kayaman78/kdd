@@ -285,9 +285,12 @@ while IFS= read -r container; do
             continue
         fi
 
-        db_name=${db_name:-$stackname}
+        # No MONGO_INITDB_DATABASE: dump every database. The stack name is not
+        # a database name (komodo-mongo holds "komodo", a UniFi mongo "unifi"),
+        # and mongodump on a missing one writes an empty archive without error.
+        db_name=${db_name:-}
 
-        log "  Database: $db_name (user: $db_user)"
+        log "  Database: ${db_name:-all} (user: $db_user)"
 
         if ask_confirm "  Add $container to backup config?"; then
             add_entry "mongo" "$stackname" \

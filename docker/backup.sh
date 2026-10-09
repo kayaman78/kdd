@@ -725,13 +725,32 @@ if [ "$mongo_count" -gt 0 ]; then
 
         err_file=$(mktemp)
 
+        # Empty dbname = every database (needs a user that can read them all,
+        # e.g. the root user from MONGO_INITDB_ROOT_*).
+        db_flag=()
+        if [ -n "$db" ] && [ "$db" != "null" ]; then
+            db_flag=(--db="$db")
+        fi
+
+        # ⚠️ mongodump on a database that does not exist exits 0 and writes a
+        # ~100-byte archive with no collection in it. The only trace of what
+        # went in is its stderr ("done dumping `db.coll` (N documents)"):
+        # zero collections is a failed backup, not a small one.
+        collections=0
         if mongodump --host="$host" --port="$port" --username="$user" \
             --password="$pass" --authenticationDatabase="$authdb" \
-            --db="$db" --archive="$filepath" --gzip 2>"$err_file" && [ -s "$filepath" ]; then
+            "${db_flag[@]}" --archive="$filepath" --gzip 2>"$err_file" && [ -s "$filepath" ]; then
+            collections=$(grep -c 'done dumping' "$err_file")
+            if [ "$collections" -eq 0 ]; then
+                echo "the archive holds no collection: does database '${db}' exist? Leave dbname empty to dump every database." >> "$err_file"
+            fi
+        fi
+
+        if [ "$collections" -gt 0 ]; then
 
             rm -f "$err_file"
             size=$(du -h "$filepath" | cut -f1)
-            log "    ✅ Backup OK: $size"
+            log "    ✅ Backup OK: $size ($collections collections)"
             ((total_backups++)); ((mongo_ok++))
 
             log "    🔍 Verifying: $name"
