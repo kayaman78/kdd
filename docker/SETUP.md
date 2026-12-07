@@ -75,6 +75,7 @@ cat config/config.yaml
 mysql:
   - name: nextcloud
     host: nextcloud_db_1
+    port: "3306"
     dbname: nextcloud
     user: root
     password: secretpass123
@@ -83,6 +84,7 @@ mysql:
 postgres:
   - name: gitea
     host: gitea_db_1
+    port: "5432"
     dbname: gitea
     user: gitea
     password: giteapass
@@ -232,6 +234,7 @@ user@server:/srv/docker/kdd$ cat config/config.yaml
 mysql:
   - name: nextcloud
     host: nextcloud_db_1
+    port: "3306"
     dbname: nextcloud
     user: root
     password: secret123
@@ -239,6 +242,7 @@ mysql:
 postgres:
   - name: gitea
     host: gitea_db_1
+    port: "5432"
     dbname: gitea
     user: gitea
     password: giteapass

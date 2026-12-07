@@ -507,6 +507,44 @@ _do_verify() {
 }
 
 # -----------------------------------------------------------------------------
+# MYSQL CLIENT CHOICE
+# -----------------------------------------------------------------------------
+# MariaDB's mysqldump tells MariaDB from MySQL by the version NUMBER alone: a
+# MySQL 26.x server looks like MariaDB >= 10.3, and --routines then asks for
+# SHOW PACKAGE STATUS, which MySQL rejects (error 1064). So each server is
+# dumped by its own maker's client: MariaDB — and MySQL 5.x, which the MariaDB
+# client has always handled — with mariadb-dump, MySQL 8 and later with
+# Oracle's mysqldump, unpacked in /opt/mysql (the two packages conflict).
+
+ORACLE_MYSQLDUMP="/opt/mysql/usr/bin/mysqldump"
+
+# The server's VERSION() string; empty when the server cannot be reached.
+mysql_server_version() {
+    local host="$1" port="$2" user="$3" pass="$4"
+    mysql -h "$host" -P "$port" -u "$user" -p"$pass" \
+        --skip-ssl-verify-server-cert -N -B -e "SELECT VERSION()" 2>/dev/null
+}
+
+# Fills MYSQLDUMP_CMD (array) and MYSQLDUMP_CLIENT for a server version.
+# An unreachable server keeps the MariaDB client, whose error is then logged.
+choose_mysqldump() {
+    local version="$1"
+    case "$version" in
+        *MariaDB*|5.*|"")
+            MYSQLDUMP_CMD=(mysqldump --skip-ssl-verify-server-cert)
+            MYSQLDUMP_CLIENT="MariaDB client"
+            ;;
+        *)
+            # --set-gtid-purged=OFF: a per-database dump restores anywhere,
+            # as the MariaDB client's always did, instead of carrying the
+            # server's GTID history.
+            MYSQLDUMP_CMD=("$ORACLE_MYSQLDUMP" --set-gtid-purged=OFF)
+            MYSQLDUMP_CLIENT="MySQL client"
+            ;;
+    esac
+}
+
+# -----------------------------------------------------------------------------
 # MAIN
 # -----------------------------------------------------------------------------
 
@@ -569,10 +607,13 @@ if [ "$mysql_count" -gt 0 ]; then
 
         log "  📦 Backing up: $name"
 
+        server_version=$(mysql_server_version "$host" "$port" "$user" "$pass")
+        choose_mysqldump "$server_version"
+        log "    🔧 Server ${server_version:-unreachable} → $MYSQLDUMP_CLIENT"
+
         err_file=$(mktemp)
 
-        if mysqldump -h "$host" -P "$port" -u "$user" -p"$pass" \
-            --skip-ssl-verify-server-cert \
+        if "${MYSQLDUMP_CMD[@]}" -h "$host" -P "$port" -u "$user" -p"$pass" \
             --single-transaction --routines --triggers --events \
             "$db" 2>"$err_file" | gzip > "$filepath"; then
 

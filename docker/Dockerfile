@@ -2,7 +2,7 @@
 # KDD - Komodo Database Dumper
 # =============================================================================
 # Universal database backup container for Docker environments
-# Supports: MySQL/MariaDB 5.5-12.x, PostgreSQL 12-18, MongoDB 4.2-8.0
+# Supports: MySQL 5.5-26.x, MariaDB 5.5-12.x, PostgreSQL 12-18, MongoDB 4.2-8.0
 #
 # Build:
 #   docker build -t ghcr.io/kayaman78/kdd:3 .
@@ -14,7 +14,7 @@ FROM debian:13-slim
 
 LABEL maintainer="KDD Backup Tool" \
       description="Komodo Database Dumper - Universal Database Backup" \
-      version="3.2.0" \
+      version="3.3.0" \
       org.opencontainers.image.source="https://github.com/kayaman78/kdd"
 
 # -----------------------------------------------------------------------------
@@ -73,6 +73,23 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     netcat-openbsd \
     tzdata \
  && rm -rf /var/lib/apt/lists/*
+
+# Oracle's MySQL client, for MySQL 8+ servers (backup.sh: MYSQL CLIENT CHOICE).
+# MariaDB's mysqldump takes MySQL 26.x for MariaDB and fails on --routines.
+# Oracle's package conflicts with the MariaDB client, so it is downloaded from
+# Oracle's signed repository and unpacked in /opt/mysql, and the repository is
+# removed again: nothing else in the image comes from it.
+RUN curl -fsSL https://repo.mysql.com/RPM-GPG-KEY-mysql-2025 | \
+    gpg --dearmor -o /usr/share/keyrings/mysql-archive-keyring.gpg && \
+    echo "deb [signed-by=/usr/share/keyrings/mysql-archive-keyring.gpg] \
+    http://repo.mysql.com/apt/debian trixie mysql-innovation" \
+    > /etc/apt/sources.list.d/mysql.list && \
+    apt-get update && \
+    cd /tmp && apt-get download mysql-community-client-core && \
+    dpkg -x mysql-community-client-core_*.deb /opt/mysql && \
+    rm -f /tmp/*.deb /etc/apt/sources.list.d/mysql.list && \
+    rm -rf /var/lib/apt/lists/* && \
+    /opt/mysql/usr/bin/mysqldump --version
 
 # Install yq v4 (YAML processor)
 RUN wget -qO /usr/local/bin/yq \

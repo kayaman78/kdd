@@ -1,6 +1,6 @@
 # KDD — Komodo Database Dumper
 
-**Version**: 3.2.0 | **Requires**: Komodo v2 | **License**: MIT
+**Version**: 3.3.0 | **Requires**: Komodo v2 | **License**: MIT
 
 [![Docker](https://img.shields.io/badge/docker-required-blue.svg)](https://www.docker.com/)
 [![Komodo](https://img.shields.io/badge/komodo-action-blue.svg)](https://github.com/mbecker20/komodo)
@@ -13,7 +13,7 @@ Universal database backup for Docker environments, designed for [Komodo](https:/
 
 ## Features
 
-- **Multi-database**: MySQL/MariaDB, PostgreSQL 12–18, MongoDB 4.x–8.x
+- **Multi-database**: MySQL 5.5–26.x, MariaDB 5.5–12.x, PostgreSQL 12–18, MongoDB 4.x–8.x
 - **Auto-discovery**: setup wizard scans running containers
 - **Safe hot backups**: transaction-safe methods, no downtime
 - **3-step verification**: gzip integrity, completion marker, size trend
@@ -133,6 +133,24 @@ Also in the repo as [`komodo/arguments-template.json`](komodo/arguments-template
 5. **Rotate**: keep N most recent dumps and logs
 6. **Notify**: email, Telegram, ntfy (independent)
 
+### MySQL and MariaDB
+
+Each server is dumped by its own maker's client. Before every dump KDD asks the
+server for `VERSION()`:
+
+| Server | Client |
+|--------|--------|
+| MariaDB, MySQL 5.x | MariaDB's `mysqldump` (11.8) |
+| MySQL 8 and later | Oracle's `mysqldump` (26.x), with `--set-gtid-purged=OFF` |
+
+The log says which one ran: `🔧 Server 26.10.0 → MySQL client`. A server that
+cannot be reached gets the MariaDB client, and its connection error is logged.
+
+Why: MariaDB's client tells the two apart by the version number alone, and
+MySQL 26.x looks like a MariaDB newer than 10.3 to it. With `--routines` it then
+asks for `SHOW PACKAGE STATUS`, which MySQL does not have, and the dump fails
+with error 1064.
+
 ### Dump errors
 
 Stderr from `mysqldump`, `pg_dump`, and `mongodump` is captured and logged on failure. No errors are hidden.
@@ -199,6 +217,11 @@ Pre-built: `ghcr.io/kayaman78/kdd:3` and `:latest`
 ---
 
 ## Changelog
+
+### v3.3.0
+- **MySQL 26.x: the dump failed.** MariaDB's `mysqldump` took MySQL 26.10 for a MariaDB and asked for `SHOW PACKAGE STATUS` (error 1064). MySQL 8 and later is now dumped with Oracle's own `mysqldump` (26.x, from Oracle's signed repository, unpacked in `/opt/mysql` next to the MariaDB client); MariaDB and MySQL 5.x keep the MariaDB client. The client is chosen from the server's `VERSION()` and named in the log. See [MySQL and MariaDB](#mysql-and-mariadb).
+- Oracle's dumps use `--set-gtid-purged=OFF`: a per-database dump restores on any server, as before.
+- `docker/SETUP.md`: the example configs show `port`, as `setup.sh` writes it.
 
 ### v3.2.0
 - **MongoDB: an empty dump is a failure.** `mongodump --db=<name>` on a database that does not exist exits 0 and writes a ~100-byte archive; KDD reported it as `Backup OK: 4.0K` with `Verify: OK`. The collections dumped are now counted from mongodump's own output, and zero collections fails the backup with a hint.
