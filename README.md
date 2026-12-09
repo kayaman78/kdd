@@ -1,6 +1,6 @@
 # KDD — Komodo Database Dumper
 
-**Version**: 3.3.0 | **Requires**: Komodo v2 | **License**: MIT
+**Version**: 3.4.0 | **Requires**: Komodo v2 | **License**: MIT
 
 [![Docker](https://img.shields.io/badge/docker-required-blue.svg)](https://www.docker.com/)
 [![Komodo](https://img.shields.io/badge/komodo-action-blue.svg)](https://github.com/mbecker20/komodo)
@@ -13,7 +13,7 @@ Universal database backup for Docker environments, designed for [Komodo](https:/
 
 ## Features
 
-- **Multi-database**: MySQL 5.5–26.x, MariaDB 5.5–12.x, PostgreSQL 12–18, MongoDB 4.x–8.x
+- **Multi-database**: MySQL 5.5–26.x, MariaDB 5.5–12.x, PostgreSQL 12–19, MongoDB 4.x–8.x
 - **Auto-discovery**: setup wizard scans running containers
 - **Safe hot backups**: transaction-safe methods, no downtime
 - **3-step verification**: gzip integrity, completion marker, size trend
@@ -217,6 +217,9 @@ Pre-built: `ghcr.io/kayaman78/kdd:3` and `:latest`
 ---
 
 ## Changelog
+
+### v3.4.0
+- **PostgreSQL 19.** `pg_dump` refuses a server newer than itself ("aborting because of server version mismatch"), so the client 18 could not dump a PostgreSQL 19. The image now carries `postgresql-client-19`, which still dumps every server from 12 to 18.
 
 ### v3.3.0
 - **MySQL 26.x: the dump failed.** MariaDB's `mysqldump` took MySQL 26.10 for a MariaDB and asked for `SHOW PACKAGE STATUS` (error 1064). MySQL 8 and later is now dumped with Oracle's own `mysqldump` (26.x, from Oracle's signed repository, unpacked in `/opt/mysql` next to the MariaDB client); MariaDB and MySQL 5.x keep the MariaDB client. The client is chosen from the server's `VERSION()` and named in the log. See [MySQL and MariaDB](#mysql-and-mariadb).

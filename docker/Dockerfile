@@ -2,7 +2,7 @@
 # KDD - Komodo Database Dumper
 # =============================================================================
 # Universal database backup container for Docker environments
-# Supports: MySQL 5.5-26.x, MariaDB 5.5-12.x, PostgreSQL 12-18, MongoDB 4.2-8.0
+# Supports: MySQL 5.5-26.x, MariaDB 5.5-12.x, PostgreSQL 12-19, MongoDB 4.2-8.0
 #
 # Build:
 #   docker build -t ghcr.io/kayaman78/kdd:3 .
@@ -14,7 +14,7 @@ FROM debian:13-slim
 
 LABEL maintainer="KDD Backup Tool" \
       description="Komodo Database Dumper - Universal Database Backup" \
-      version="3.3.0" \
+      version="3.4.0" \
       org.opencontainers.image.source="https://github.com/kayaman78/kdd"
 
 # -----------------------------------------------------------------------------
@@ -45,7 +45,7 @@ RUN install -m 0755 -d /etc/apt/keyrings && \
     https://download.docker.com/linux/debian trixie stable" \
     > /etc/apt/sources.list.d/docker.list
 
-# Add PostgreSQL official repository (client 18, backward compatible 12-17)
+# Add PostgreSQL official repository (client 19: pg_dump refuses a server newer than itself, and dumps every older one)
 RUN curl -fsSL https://www.postgresql.org/media/keys/ACCC4CF8.asc | \
     gpg --dearmor -o /usr/share/keyrings/postgresql-archive-keyring.gpg && \
     echo "deb [signed-by=/usr/share/keyrings/postgresql-archive-keyring.gpg] \
@@ -58,7 +58,7 @@ RUN curl -fsSL https://www.postgresql.org/media/keys/ACCC4CF8.asc | \
 RUN apt-get update && apt-get install -y --no-install-recommends \
     docker-ce-cli \
     default-mysql-client \
-    postgresql-client-18 \
+    postgresql-client-19 \
     libgssapi-krb5-2 \
     bash \
     coreutils \

@@ -16,10 +16,10 @@ kdd/
 ```
 
 ## Stack
-- Debian 13 slim, `default-mysql-client` (MariaDB 11.8), `postgresql-client-18`, `mongodump` 100.17.0
+- Debian 13 slim, `default-mysql-client` (MariaDB 11.8), `postgresql-client-19`, `mongodump` 100.17.0
 - `mysql-community-client-core` di Oracle (serie innovation, 26.x) scompattato in `/opt/mysql`: va in conflitto col client MariaDB, quindi `apt-get download` + `dpkg -x`, e il repo Oracle si toglie subito dopo. Chiave `RPM-GPG-KEY-mysql-2025` (la 2023 è la stessa chiave, scaduta; questa vale fino a ottobre 2027)
 - `docker-ce-cli`, `yq` 4.53.3, `jq`, `msmtp`, `curl`, `gzip`
-- Image: `ghcr.io/kayaman78/kdd:3` (tag 3.3.0, anche `:latest`)
+- Image: `ghcr.io/kayaman78/kdd:3` (tag 3.4.0, anche `:latest`)
 
 ## Action — pipeline sequenziale (v3.0.0)
 
