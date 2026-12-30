@@ -93,7 +93,9 @@ function buildPipeline(
 
     steps.push({
         label: `Pull ${config.image}`,
-        cmd: `docker pull ${config.image}`,
+        // A registry or DNS hiccup must not cost a night of dumps: with the image already on
+        // the server the pull may fail, and the log says so. Without it the step still fails.
+        cmd: `docker pull ${config.image} || { docker image inspect ${config.image} >/dev/null 2>&1 && echo "⚠️ Pull failed: running the image already on this server"; }`,
     });
 
     steps.push({

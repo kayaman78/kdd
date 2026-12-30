@@ -127,7 +127,7 @@ Also in the repo as [`komodo/arguments-template.json`](komodo/arguments-template
 ## How It Works
 
 1. **Setup**: `setup.sh` scans containers → generates `config.yaml`
-2. **Action pipeline**: pull image → start container → connect networks → run `backup.sh`
+2. **Action pipeline**: pull image (if it fails and the image is already on the server, the backup runs with that one) → start container → connect networks → run `backup.sh`
 3. **Backup**: compressed dumps per database type
 4. **Verify**: gzip integrity + completion marker + size trend
 5. **Rotate**: keep N most recent dumps and logs
